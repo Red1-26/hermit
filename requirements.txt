@@ -1,6 +1,9 @@
 # The `cfg` REPL command also needs graph-easy, a Perl/CPAN tool (not a pip
 # package - can't be listed below). Install with: cpanm Graph::Easy
 
+# MCP server
+mcp>=1.2
+
 click==8.4.1
 iniconfig==2.3.0
 markdown-it-py==4.2.0

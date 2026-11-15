@@ -1,0 +1,23 @@
+# Python entry points for pip installs. The `_libhbc` C++ extension is built
+# separately with CMake and loaded at runtime. PyInstaller releases are
+# produced by `packaging/build-release.sh` without using this metadata.
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hermit"
+version = "0.1.0"
+description = "Hermes Reverse Engineering & Manipulation Interactive Toolkit (HBC analysis, decompilation and patching)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["mcp>=1.2", "click", "prompt-toolkit", "rich", "Pygments"]
+
+[project.scripts]
+hermit = "cli.main:main"
+hermit-mcp = "hermit_mcp.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["cli*", "hermit_mcp*"]
