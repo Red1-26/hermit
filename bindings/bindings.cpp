@@ -274,6 +274,16 @@ PYBIND11_MODULE(_libhbc, m) {
         .def("scope_variables",     &hbc::HBCFile::scope_variables)
         .def("textified_callees",   &hbc::HBCFile::textified_callees)
         .def("debug_strings", [](const hbc::HBCFile& self) { return decodeUtf8List(self.debug_strings()); })
+        .def("raw_size", &hbc::HBCFile::raw_size,
+             "Size in bytes of the mapped file (header fileLength, footer included).")
+        .def("raw_data", [](const hbc::HBCFile& self) {
+            return py::bytes(reinterpret_cast<const char*>(self.raw_data()), self.raw_size());
+        }, "The file's raw bytes (read-only mapped memory).")
+        .def("section_map", &hbc::HBCFile::section_map,
+             "All sections with their absolute offset, size and alignment.")
+        .def("serialize", [](const hbc::HBCFile& self) {
+            return toBytes(self.serialize());
+        }, "Byte copy of the mapped file (identical to the source if unmodified).")
     ;
 
     py::class_<hbc::ExceptionHandlerInfo>(m, "ExceptionHandlerInfo")
@@ -397,6 +407,14 @@ PYBIND11_MODULE(_libhbc, m) {
         .def_readonly("address", &hbc::SourceLocation::address)
         .def_readonly("line",    &hbc::SourceLocation::line)
         .def_readonly("column",  &hbc::SourceLocation::column)
+    ;
+
+    // Section map entry (absolute offset, size, alignment)
+    py::class_<hbc::Section>(m, "Section")
+        .def_readonly("name",   &hbc::Section::name)
+        .def_readonly("offset", &hbc::Section::offset)
+        .def_readonly("size",   &hbc::Section::size)
+        .def_readonly("align",  &hbc::Section::align)
     ;
 
     // Debug info section (scope descriptor, textified callees)
