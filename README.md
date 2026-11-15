@@ -23,6 +23,7 @@ file round-trips byte for byte.
 - [Editing and patching](#editing-and-patching)
 - [Command-line tools](#command-line-tools)
 - [Python API](#python-api)
+- [MCP server](#mcp-server)
 - [Tests](#tests)
 - [Project layout](#project-layout)
 - [Limitations](#limitations)
@@ -327,6 +328,45 @@ A `Module` accepts one kind of edit per `serialize()` (`set_function_body`,
 `add_function`); for several edits, apply them one after the other, re-opening
 the result each time.
 
+## MCP server
+
+`hermit_mcp/` provides a [Model Context Protocol](https://modelcontextprotocol.io)
+server for reading and patching `.hbc` files. It supports function inspection,
+disassembly, decompilation, and instruction, string and literal edits. The tools
+return JSON. Output files must remain inside the configured write root and
+cannot overwrite the source.
+
+Build `_libhbc` and start the server over stdio:
+
+```bash
+export PYTHONPATH=$PWD/build/bindings:$PYTHONPATH
+.venv/bin/python -m hermit_mcp
+```
+
+For HTTP, pass `--transport http` or set `HERMIT_MCP_TRANSPORT=http`.
+Use `--root` or `HERMIT_MCP_ROOT` to select the write directory. The
+[`pyproject.toml`](pyproject.toml) entry points also expose `hermit-mcp`
+and `hermit mcp`.
+
+```json
+{
+  "mcpServers": {
+    "hermit": {
+      "command": "/path/to/hermit/.venv/bin/python",
+      "args": ["-m", "hermit_mcp"],
+      "env": {
+        "PYTHONPATH": "/path/to/hermit/build/bindings",
+        "HERMIT_MCP_ROOT": "/path/to/patched-output"
+      }
+    }
+  }
+}
+```
+
+The server provides 19 read tools, 11 edit tools, three `hbc://` resources
+and an `analyze_function` prompt. See [`doc/mcp.md`](doc/mcp.md) for client
+configuration, tool parameters and write restrictions.
+
 ## Tests
 
 ```bash
@@ -356,7 +396,8 @@ available are skipped.
 | `packaging/` | Release build: PyInstaller entry point and `build-release.sh`. |
 | `seeder/` | Corpus generation: samples compiled with the Hermes compiler. |
 | `tests/` | Catch2 unit tests (`unit/`) and pytest integration tests (`integration/`). |
-| `doc/` | HBC format notes. |
+| `hermit_mcp/` | MCP server: `serde.py`, `session.py`, `permissions.py`, `tools_read.py`, `tools_edit.py`, `server.py`. |
+| `doc/` | HBC format notes and [`doc/mcp.md`](doc/mcp.md) (MCP server guide). |
 
 ## Limitations
 
